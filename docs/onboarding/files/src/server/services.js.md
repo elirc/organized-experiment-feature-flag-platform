@@ -95,6 +95,11 @@ Examples of important checks:
 - protected environments require explicit confirmation
 - variant weights must sum to 100
 
+How strictly those rules are actually enforced (verified in this snapshot; `node --test` passes all 8 tests, and none of them covers these points):
+- **Weights only need to add up.** `assertVariantWeights` sums `Number(variant.weight ?? 0)` (`services.js:144-150`), so `[150, -50]` and `["60", "40"]` both pass as 100. Negative or string weights then reach evaluation.
+- **`updateStrategy` re-validates almost nothing.** Apart from variant weights and protected-environment confirmation (`676-679`), it copies `type`, `parameters`, `constraints` and `segmentIds` straight from the request onto the stored strategy (`687-691`). There is no check that the type is known, that a rollout is between 0 and 100, or that the segments exist in the flag's project.
+- **The global key rule is an oracle.** Because keys are unique across all projects (`assertUniqueFlagKey`, `119-124`), the 409 text `Flag key "<key>" already exists` tells a writer in project A that project B uses that key.
+
 ## Evaluation path
 
 `evaluateClient(...)` is especially important because it bridges the admin model and the runtime model:

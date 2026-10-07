@@ -1,5 +1,7 @@
 # Codebase Map
 
+> Snapshot note: this repo is an organized snapshot of the original implementation behind `elirc/e12`. That repo keeps this same onboarding text as "historical documentation", then rewrote storage, contracts, SDK evaluation, authorization and the UI. It refined only its `astraupskill/` and `dfableandopus/` folders, which are absent here, so nothing was ported. These pages were re-checked against this code: every backticked identifier exists, and `npm test` (`node --test`, no install needed) passes 8 of 8. Verified enforcement gaps were added to `files/src/server/services.js.md` and `store.js.md`.
+
 ## What Kind Of Application This Is
 
 This repository is a small full-stack feature flag platform. It has:

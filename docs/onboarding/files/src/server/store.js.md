@@ -113,8 +113,9 @@ Tradeoff:
 
 - `mutate(...)` is the strongest hidden invariant in the app. Bypassing it would break versioning and cache invalidation.
 - The cache stores compiled snapshots, not evaluation results.
-- Rate limit state lives only in memory, so restarts reset it.
+- Rate limit state lives only in memory, so restarts reset it. Entries are reset in place but never deleted (`store.js:65-75`), so the `rateLimits` map grows by one entry per distinct key for the life of the process.
 - `getState()` lazily initializes, which keeps caller code small.
+- `persist()` is a single `fs.writeFileSync` over the live file (`41-43`). A crash mid-write leaves a truncated `data/state.json`, and `init()` will then throw on `JSON.parse` (`29-30`) instead of falling back. Two server processes on the same file each keep their own `this.state`, so the last writer silently wins. The parent repo (`elirc/e12`) later replaced this with a versioned, digest-checked storage module.
 
 # Code Review Lens
 
